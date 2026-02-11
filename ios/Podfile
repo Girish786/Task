@@ -19,16 +19,40 @@ target 'NewApp' do
 
   use_react_native!(
     :path => config[:reactNativePath],
-    # An absolute path to your application root.
     :app_path => "#{Pod::Config.instance.installation_root}/.."
   )
+
+ 
 
   post_install do |installer|
     react_native_post_install(
       installer,
       config[:reactNativePath],
-      :mac_catalyst_enabled => false,
-      # :ccache_enabled => true
+      :mac_catalyst_enabled => false
     )
+    installer.pods_project.targets.each do |target|
+      target.build_configurations.each do |config|
+        config.build_settings['CLANG_ALLOW_NON_MODULAR_INCLUDES_IN_FRAMEWORK_MODULES'] = 'YES'
+        if target.name =~ /RNWorklets|worklets|react-native-worklets/i
+          config.build_settings['HEADER_SEARCH_PATHS'] = [
+            '$(inherited)',
+            '${PODS_ROOT}/Headers/Public/React',
+            '${PODS_ROOT}/Headers/Public/React-Core',
+            '${PODS_ROOT}/Headers/Public/ReactCommon',
+            '${PODS_ROOT}/Headers/Public/React-jsi',
+            '${PODS_ROOT}/Headers/Public/hermes-engine',
+            '${PODS_ROOT}/../node_modules/react-native/ReactCommon',
+            '${PODS_ROOT}/../node_modules/react-native/ReactCommon/jsi',
+            '${PODS_ROOT}/../node_modules/react-native/ReactCommon/cxxreact',
+            '${PODS_ROOT}/../node_modules/react-native/ReactCommon/react/renderer/uimanager',
+            '${PODS_ROOT}/../node_modules/react-native/ReactCommon/react/renderer/core',
+            '${PODS_ROOT}/../node_modules/react-native/React/Base',
+            '${PODS_ROOT}/../node_modules/react-native/React/CxxBridge',
+            '${PODS_ROOT}/../node_modules/hermes-engine/destroot/include',
+            '${PODS_ROOT}/Headers/Public/hermes'
+          ]
+        end
+      end
+    end
   end
 end
